@@ -1,0 +1,7 @@
+# Never upload secrets or local data when deploying from this computer.
+.env*
+!.env.example
+.pgdata*
+.pgdata-backup
+.next
+node_modules
