@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { api, fmtDate } from "@/components/api";
 import { useMe, type Me } from "@/components/AppShell";
 import { Icon } from "@/components/Icon";
+import { useInstall } from "@/components/InstallApp";
 import { Button, Card, CardTitle, ErrorText, Field, PageHeader } from "@/components/ui";
 
 function b64ToUint8(base64: string) {
@@ -12,7 +13,6 @@ function b64ToUint8(base64: string) {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
-type InstallEvent = Event & { prompt: () => Promise<void> };
 
 export default function ProfilePage() {
   const { me, setMe } = useMe();
@@ -22,24 +22,13 @@ export default function ProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const [push, setPush] = useState<"unsupported" | "off" | "on" | "denied" | "loading">("loading");
   const [pushMsg, setPushMsg] = useState<string | null>(null);
-  const [installEvt, setInstallEvt] = useState<InstallEvent | null>(null);
-  const [standalone, setStandalone] = useState(false);
-  const [platform, setPlatform] = useState("");
+  const { canPrompt, install, standalone, platform } = useInstall();
 
   useEffect(() => {
     if (me) setName(me.name);
   }, [me]);
 
   useEffect(() => {
-    setStandalone(window.matchMedia("(display-mode: standalone)").matches);
-    const ua = navigator.userAgent;
-    setPlatform(/iPhone|iPad|iPod/.test(ua) ? "ios" : /Android/.test(ua) ? "android" : /Mac/.test(ua) ? "mac" : /Windows/.test(ua) ? "windows" : "other");
-    const onPrompt = (e: Event) => {
-      e.preventDefault();
-      setInstallEvt(e as InstallEvent);
-    };
-    window.addEventListener("beforeinstallprompt", onPrompt);
-
     (async () => {
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || typeof Notification === "undefined") {
         setPush("unsupported");
@@ -50,7 +39,6 @@ export default function ProfilePage() {
       const sub = await reg?.pushManager.getSubscription();
       setPush(sub ? "on" : "off");
     })();
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
 
   async function saveProfile(e: React.FormEvent) {
@@ -167,6 +155,22 @@ export default function ProfilePage() {
               {msg && <span className="text-sm text-ok">{msg}</span>}
             </div>
           </form>
+          {/* Shown to everyone; the admin panel itself needs the admin PIN. */}
+          <a
+            href="/admin"
+            className="raised-3d mt-4 flex items-center gap-3 rounded-xl p-3"
+          >
+            <span className="grid size-10 place-items-center rounded-xl bg-brand/15 text-brand">
+              <Icon name="shield" />
+            </span>
+            <span className="flex-1">
+              <span className="block font-medium">{me?.role === "admin" ? "Admin panel" : "Admin login"}</span>
+              <span className="block text-sm text-muted">
+                {me?.role === "admin" ? "Users, user pages, announcements" : "For the app owner — needs the admin PIN"}
+              </span>
+            </span>
+            <span className="text-muted">→</span>
+          </a>
         </Card>
 
         <Card>
@@ -209,14 +213,14 @@ export default function ProfilePage() {
           {pushMsg && <p className="mt-3 text-sm">{pushMsg}</p>}
         </Card>
 
-        <Card className="lg:col-span-2">
+        <Card className="scroll-mt-20 lg:col-span-2" id="install">
           <CardTitle>Install the app</CardTitle>
           {standalone ? (
             <p className="text-sm text-ok">✓ You are using the installed app.</p>
           ) : (
             <>
-              {installEvt && (
-                <Button className="mb-4" onClick={() => installEvt.prompt().then(() => setInstallEvt(null))}>
+              {canPrompt && (
+                <Button className="mb-4" onClick={install}>
                   <Icon name="download" className="size-4" /> Install now
                 </Button>
               )}

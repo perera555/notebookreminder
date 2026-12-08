@@ -94,6 +94,142 @@ body {
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 20%, transparent);
 }
 
+/* ───────────── 3D style ─────────────
+   Light comes from the top: surfaces get a bright top edge, a darker bottom edge and soft layered shadows.
+   Buttons are raised and sink when pressed; stats sit in pressed-in wells. */
+:root {
+  --hi: rgba(255, 255, 255, 0.9); /* top highlight */
+  --edge: rgba(16, 24, 40, 0.1); /* bottom bevel */
+  --shadow-1: rgba(16, 24, 40, 0.06);
+  --shadow-2: rgba(16, 24, 40, 0.1);
+  --shadow-3: rgba(16, 24, 40, 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hi: rgba(255, 255, 255, 0.07);
+    --edge: rgba(0, 0, 0, 0.45);
+    --shadow-1: rgba(0, 0, 0, 0.3);
+    --shadow-2: rgba(0, 0, 0, 0.4);
+    --shadow-3: rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* Soft coloured light behind the app. */
+body {
+  background:
+    radial-gradient(60rem 40rem at 100% -10%, color-mix(in oklab, var(--brand) 12%, transparent), transparent 60%),
+    radial-gradient(50rem 36rem at -10% 110%, color-mix(in oklab, var(--remind) 10%, transparent), transparent 60%),
+    var(--paper);
+  background-attachment: fixed;
+}
+
+@layer components {
+  /* Floating card. */
+  .card-3d {
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--surface) 100%, white 0%), color-mix(in oklab, var(--surface) 94%, var(--paper)));
+    border-color: color-mix(in oklab, var(--line) 70%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--hi),
+      0 1px 2px var(--shadow-1),
+      0 6px 16px -6px var(--shadow-2),
+      0 22px 40px -22px var(--shadow-3);
+  }
+  .lift-3d {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .lift-3d:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 1px 0 var(--hi),
+      0 2px 4px var(--shadow-1),
+      0 12px 24px -8px var(--shadow-2),
+      0 30px 50px -24px var(--shadow-3);
+  }
+
+  /* Raised coloured button with a gloss; sinks when pressed. Works with any background colour. */
+  .btn-3d {
+    position: relative;
+    isolation: isolate;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+      0 4px 10px -3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s;
+  }
+  .btn-3d::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.08));
+    pointer-events: none;
+  }
+  .btn-3d:hover {
+    filter: brightness(1.06);
+  }
+  .btn-3d:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+      0 1px 3px -1px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Raised light button / chip. */
+  .raised-3d {
+    background: linear-gradient(to bottom, var(--surface), color-mix(in oklab, var(--surface) 90%, var(--paper)));
+    box-shadow:
+      inset 0 1px 0 var(--hi),
+      inset 0 -2px 0 var(--edge),
+      0 2px 5px -2px var(--shadow-2);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .raised-3d:active {
+    transform: translateY(1px);
+    box-shadow:
+      inset 0 1px 0 var(--hi),
+      inset 0 -1px 0 var(--edge),
+      0 1px 2px var(--shadow-1);
+  }
+
+  /* Pressed-in well (stats, inputs). */
+  .well-3d {
+    background: var(--surface-2);
+    box-shadow:
+      inset 0 2px 5px var(--shadow-1),
+      inset 0 1px 1px var(--shadow-1),
+      0 1px 0 var(--hi);
+  }
+
+  /* Glossy 3D icon tile. */
+  .tile-3d {
+    position: relative;
+    isolation: isolate;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.2),
+      0 8px 18px -8px rgba(0, 0, 0, 0.45);
+  }
+  .tile-3d::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+      radial-gradient(120% 80% at 30% 0%, rgba(255, 255, 255, 0.45), transparent 55%),
+      linear-gradient(to bottom, transparent 60%, rgba(0, 0, 0, 0.12));
+  }
+  .tile-3d svg {
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+  }
+}
+
+.input {
+  box-shadow: inset 0 1px 3px var(--shadow-1);
+}
+
 .pb-safe {
   padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
 }

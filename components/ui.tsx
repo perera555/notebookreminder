@@ -23,7 +23,7 @@ export function PageHeader({
   return (
     <header className="mb-6 flex items-center gap-4">
       <div
-        className="grid size-12 shrink-0 place-items-center rounded-2xl text-white shadow-sm"
+        className="tile-3d grid size-12 shrink-0 place-items-center rounded-2xl text-white"
         style={{ background: `var(--${color})` }}
       >
         <Icon name={icon} className="size-6" />
@@ -37,9 +37,9 @@ export function PageHeader({
   );
 }
 
-export function Card({ children, className }: { children: ReactNode; className?: string }) {
+export function Card({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
   return (
-    <section className={cx("rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5", className)}>
+    <section id={id} className={cx("card-3d rounded-2xl border p-4 sm:p-5", className)}>
       {children}
     </section>
   );
@@ -64,12 +64,12 @@ export function Button({ variant = "primary", size = "md", className, ...rest }:
     <button
       {...rest}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none",
+        "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition disabled:opacity-50 disabled:pointer-events-none",
         size === "sm" && "px-3 py-1.5 text-sm",
         size === "md" && "px-4 py-2.5 text-sm",
         size === "lg" && "px-6 py-3.5 text-base",
-        variant === "primary" && "bg-brand text-brand-ink hover:brightness-110 shadow-sm",
-        variant === "soft" && "bg-surface-2 text-ink hover:brightness-95",
+        variant === "primary" && "btn-3d bg-brand text-brand-ink",
+        variant === "soft" && "raised-3d text-ink",
         variant === "ghost" && "text-muted hover:bg-surface-2 hover:text-ink",
         variant === "danger" && "text-danger hover:bg-danger/10",
         className,
@@ -115,7 +115,7 @@ export function Chip({
       onClick={onClick}
       className={cx(
         "whitespace-nowrap rounded-full border px-3 py-1.5 text-sm transition",
-        active ? "border-transparent text-white" : "border-line bg-surface text-muted hover:text-ink",
+        active ? "btn-3d border-transparent text-white" : "raised-3d border-transparent text-muted hover:text-ink",
       )}
       style={active ? { background: `var(--${color})` } : undefined}
     >
@@ -126,7 +126,7 @@ export function Chip({
 
 export function Stat({ label, value, unit, color }: { label: string; value: ReactNode; unit?: string; color?: string }) {
   return (
-    <div className="rounded-2xl bg-surface-2 p-3">
+    <div className="well-3d rounded-2xl p-3">
       <div className="text-xs text-muted">{label}</div>
       <div className="mt-0.5 text-2xl font-semibold tabular-nums" style={color ? { color: `var(--${color})` } : undefined}>
         {value}
@@ -143,9 +143,9 @@ export function Toggle({ on, onClick }: { on: boolean; onClick: () => void }) {
       onClick={onClick}
       role="switch"
       aria-checked={on}
-      className={cx("relative h-7 w-12 shrink-0 rounded-full transition", on ? "bg-ok" : "bg-line")}
+      className={cx("well-3d relative h-7 w-12 shrink-0 rounded-full transition", on ? "bg-ok" : "bg-line")}
     >
-      <span className={cx("absolute top-0.5 size-6 rounded-full bg-white shadow transition-all", on ? "left-[22px]" : "left-0.5")} />
+      <span className={cx("raised-3d absolute top-0.5 size-6 rounded-full bg-white transition-all", on ? "left-[22px]" : "left-0.5")} />
     </button>
   );
 }

@@ -100,7 +100,7 @@ export function VoiceCommand() {
           setHeard("");
           setPending(null);
         }}
-        className="fixed bottom-24 right-4 z-30 grid size-14 place-items-center rounded-full bg-brand text-brand-ink shadow-lg shadow-brand/30 transition hover:scale-105 md:bottom-6 md:right-6"
+        className="fixed bottom-24 right-4 z-30 btn-3d grid size-14 place-items-center rounded-full bg-brand text-brand-ink md:bottom-6 md:right-6"
         aria-label="Voice command"
       >
         <Icon name="mic" className="size-6" />

@@ -7,6 +7,7 @@ import { useMe } from "@/components/AppShell";
 import { Icon } from "@/components/Icon";
 import { Card, CardTitle } from "@/components/ui";
 import { Ring } from "@/components/Ring";
+import { InstallBanner } from "@/components/InstallApp";
 
 type Note = { id: number; title: string; body: string; category: string; updated_at: string };
 type Reminder = { id: number; title: string; category: string; next_at: string | null; enabled: boolean };
@@ -53,13 +54,15 @@ export default function Dashboard() {
         </p>
         <h1 className="text-3xl font-semibold tracking-tight">
           {now ? greeting(now) : "Hello"}
-          {me?.name ? `, ${me.name.split(" ")[0]}` : ""} ðŸ‘‹
+          {me?.name ? `, ${me.name.split(" ")[0]}` : ""} 👋
         </h1>
       </div>
 
+      <InstallBanner />
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <QuickTile href="/notes" icon="notes" color="notes" label="Notes" value={notes?.length ?? "â€“"} />
-        <QuickTile href="/reminders" icon="bell" color="remind" label="Active reminders" value={reminders?.filter((r) => r.enabled).length ?? "â€“"} />
+        <QuickTile href="/notes" icon="notes" color="notes" label="Notes" value={notes?.length ?? "–"} />
+        <QuickTile href="/reminders" icon="bell" color="remind" label="Active reminders" value={reminders?.filter((r) => r.enabled).length ?? "–"} />
         <QuickTile href="/water" icon="drop" color="water" label="Water today" value={`${pct}%`} />
         <QuickTile href="/exercise" icon="run" color="exercise" label="Walked today" value={`${(ex?.totals.todayKm ?? 0).toFixed(2)} km`} />
       </div>
@@ -69,7 +72,7 @@ export default function Dashboard() {
           <CardTitle right={<Link href="/reminders" className="text-sm text-brand">All</Link>}>Coming up</CardTitle>
           {upcoming.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted">
-              No reminders yet. Tap the <Icon name="mic" className="inline size-4" /> and say â€œRemind me to study every hourâ€.
+              No reminders yet. Tap the <Icon name="mic" className="inline size-4" /> and say “Remind me to study every hour”.
             </p>
           ) : (
             <ul className="divide-y divide-line">
@@ -144,8 +147,8 @@ export default function Dashboard() {
 
 function QuickTile({ href, icon, color, label, value }: { href: string; icon: string; color: string; label: string; value: React.ReactNode }) {
   return (
-    <Link href={href} className="group rounded-2xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:shadow-md">
-      <span className="grid size-10 place-items-center rounded-xl text-white" style={{ background: `var(--${color})` }}>
+    <Link href={href} className="card-3d lift-3d group rounded-2xl border p-4">
+      <span className="tile-3d grid size-11 place-items-center rounded-xl text-white" style={{ background: `var(--${color})` }}>
         <Icon name={icon} />
       </span>
       <div className="mt-3 text-2xl font-semibold tabular-nums">{value}</div>

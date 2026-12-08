@@ -20,6 +20,11 @@ export const GET = handle(async (_req: Request, ctx: RouteContext<"/api/admin/us
          (SELECT COALESCE(SUM(distance_m),0) FROM walks WHERE user_id = $1)::float AS walk_m_total,
          (SELECT COALESCE(SUM(distance_m),0) FROM walks WHERE user_id = $1 AND started_at > now() - interval '7 days')::float AS walk_m_week,
          (SELECT COUNT(*) FROM workouts WHERE user_id = $1)::int AS workouts,
+         -- Counts only: admins never see a user's places, recordings, health values or eye photos.
+         (SELECT COUNT(*) FROM vitals WHERE user_id = $1)::int AS vitals,
+         (SELECT COUNT(*) FROM eye_checks WHERE user_id = $1)::int AS eye_checks,
+         (SELECT COUNT(*) FROM note_recordings WHERE user_id = $1)::int AS recordings,
+         (SELECT COUNT(*) FROM visits WHERE user_id = $1)::int AS visits,
          (SELECT COALESCE(SUM(amount_ml),0) FROM water_logs WHERE user_id = $1
             AND (logged_at AT TIME ZONE $2)::date = (now() AT TIME ZONE $2)::date)::int AS water_today,
          COALESCE((SELECT goal_ml FROM water_settings WHERE user_id = $1), 2500) AS water_goal`,

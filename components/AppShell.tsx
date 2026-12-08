@@ -9,6 +9,7 @@ import { cx } from "./ui";
 import { ReminderEngine } from "./ReminderEngine";
 import { VoiceCommand } from "./VoiceCommand";
 import { PlaceTracker } from "./PlaceTracker";
+import "./InstallApp"; // starts listening for the browser's install prompt as early as possible
 
 export type Me = { id: number; email: string; name: string; role: "user" | "admin"; timezone: string; created_at: string };
 
@@ -56,9 +57,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     <MeContext.Provider value={{ me, setMe }}>
       <div className="flex min-h-dvh">
         {/* Sidebar (tablet / desktop) */}
-        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-surface px-3 py-5 md:flex">
+        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-surface px-3 py-5 shadow-[4px_0_24px_-12px_var(--shadow-3)] md:flex">
           <Link href="/" className="mb-6 flex items-center gap-2.5 px-2">
-            <img src="/icons/icon.svg" alt="" className="size-9 rounded-xl" />
+            <img src="/icons/icon.svg" alt="" className="size-10 rounded-xl shadow-[0_6px_14px_-6px_rgba(0,0,0,0.5)]" />
             <div className="leading-tight">
               <div className="font-semibold">Notebook</div>
               <div className="text-xs text-muted">& Reminder</div>
@@ -70,12 +71,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={n.href}
                 href={n.href}
                 className={cx(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition",
-                  isActive(n.href) ? "bg-surface-2 font-medium text-ink" : "text-muted hover:bg-surface-2 hover:text-ink",
+                  "flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] transition",
+                  isActive(n.href) ? "raised-3d font-medium text-ink" : "text-muted hover:bg-surface-2 hover:text-ink",
                 )}
               >
-                <span style={{ color: `var(--${n.color})` }}>
-                  <Icon name={n.icon} />
+                <span
+                  className={cx("grid size-8 place-items-center rounded-lg transition", isActive(n.href) && "tile-3d text-white")}
+                  style={isActive(n.href) ? { background: `var(--${n.color})` } : { color: `var(--${n.color})` }}
+                >
+                  <Icon name={n.icon} className="size-[18px]" />
                 </span>
                 {n.label}
               </Link>
@@ -88,7 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href={n.href}
                 className={cx(
                   "flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition",
-                  isActive(n.href) ? "bg-surface-2 font-medium text-ink" : "text-muted hover:bg-surface-2 hover:text-ink",
+                  isActive(n.href) ? "raised-3d font-medium text-ink" : "text-muted hover:bg-surface-2 hover:text-ink",
                 )}
               >
                 <Icon name={n.icon} className="size-4" />
@@ -119,15 +123,18 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         {/* Bottom tabs (phone) */}
-        <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-line bg-surface/95 backdrop-blur md:hidden">
+        <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-line bg-surface/95 shadow-[0_-8px_24px_-12px_var(--shadow-3)] backdrop-blur md:hidden">
           {NAV.filter((n) => !("desktopOnly" in n)).map((n) => (
             <Link
               key={n.href}
               href={n.href}
               className={cx("flex flex-col items-center gap-0.5 pt-2 text-[10px]", isActive(n.href) ? "text-ink" : "text-muted")}
             >
-              <span style={isActive(n.href) ? { color: `var(--${n.color})` } : undefined}>
-                <Icon name={n.icon} className="size-6" />
+              <span
+                className={cx("grid h-8 w-11 place-items-center rounded-xl transition", isActive(n.href) && "tile-3d -translate-y-0.5 text-white")}
+                style={isActive(n.href) ? { background: `var(--${n.color})` } : undefined}
+              >
+                <Icon name={n.icon} className="size-[22px]" />
               </span>
               {n.label}
             </Link>

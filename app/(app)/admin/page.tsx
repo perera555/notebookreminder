@@ -243,7 +243,7 @@ function PinPad({ onUnlocked }: { onUnlocked: (becameAdmin: boolean) => void }) 
         <Icon name="shield" className="size-8" />
       </div>
       <h1 className="mt-4 text-2xl font-semibold">Admin login</h1>
-      <p className="mt-1 text-sm text-muted">Enter the admin PIN to open the admin panel.</p>
+      <p className="mt-1 text-sm text-muted">Type the admin PIN, then tap ✓ to open the admin panel.</p>
 
       <div className={cx("my-6 flex gap-3", shake && "animate-[ring_0.4s_ease-in-out]")}>
         {Array.from({ length: Math.max(4, pin.length) }).map((_, i) => (
@@ -289,7 +289,7 @@ function PinPad({ onUnlocked }: { onUnlocked: (becameAdmin: boolean) => void }) 
 
 type Detail = {
   user: { id: number; email: string; name: string; role: string; disabled: boolean; timezone: string; created_at: string; last_seen_at: string | null };
-  totals: { notes: number; reminders: number; walk_m_total: number; walk_m_week: number; workouts: number; water_today: number; water_goal: number };
+  totals: { notes: number; reminders: number; walk_m_total: number; walk_m_week: number; workouts: number; water_today: number; water_goal: number; vitals: number; eye_checks: number; recordings: number; visits: number };
   notes: { id: number; title: string; category: string; pinned: boolean; updated_at: string }[];
   reminders: (Schedule & { id: number; title: string; category: string; enabled: boolean; next_at: string | null })[];
   walks: { id: number; mode: string; distance_m: number; duration_s: number; source: string; started_at: string }[];
@@ -384,6 +384,10 @@ function UserPanel({
                 <Stat label="Walked (week)" value={(d.totals.walk_m_week / 1000).toFixed(1)} unit="km" color="exercise" />
                 <Stat label="Walked (total)" value={(d.totals.walk_m_total / 1000).toFixed(1)} unit="km" />
                 <Stat label="Workouts" value={d.totals.workouts} />
+                <Stat label="Health readings" value={d.totals.vitals} color="health" />
+                <Stat label="Eye checks" value={d.totals.eye_checks} />
+                <Stat label="Voice recordings" value={d.totals.recordings} color="notes" />
+                <Stat label="Place check-ins" value={d.totals.visits} />
               </div>
 
               {!isMe && (
