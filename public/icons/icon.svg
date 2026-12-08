@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f74ff"/>
+      <stop offset="1" stop-color="#2442c9"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- notebook -->
+  <rect x="132" y="104" width="228" height="300" rx="28" fill="#ffffff"/>
+  <rect x="132" y="104" width="44" height="300" rx="22" fill="#dfe6ff"/>
+  <g stroke="#b9c6f5" stroke-width="12" stroke-linecap="round">
+    <line x1="206" y1="178" x2="320" y2="178"/>
+    <line x1="206" y1="230" x2="320" y2="230"/>
+    <line x1="206" y1="282" x2="270" y2="282"/>
+  </g>
+  <!-- bell badge -->
+  <circle cx="356" cy="364" r="76" fill="#f59e0b" stroke="#2442c9" stroke-width="14"/>
+  <path d="M356 318c-20 0-34 15-34 35v22l-10 12h88l-10-12v-22c0-20-14-35-34-35z" fill="#ffffff"/>
+  <circle cx="356" cy="398" r="9" fill="#ffffff"/>
+</svg>

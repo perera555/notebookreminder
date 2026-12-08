@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Notebook & Reminder
 
-## Getting Started
+An installable app (PWA) for Windows, Mac, Android and iPhone:
 
-First, run the development server:
+- **Notebook**: learning, daily, work and personal notes. Type in English, **සිංහල** (Singlish → Sinhala), **தமிழ்** (Tanglish → Tamil) or with an on-screen Sinhala/Tamil keyboard. Includes voice dictation in all three languages and templates (lesson notes, homework, daily plan, meeting).
+- **Reminders**: repeat every 30 min, every hour, every 1½ hours or a custom interval within active hours (e.g. 08:00–21:00). Also daily or one-time reminders. They ring in the app, arrive as push notifications when the app is closed, and can be exported to your calendar (alerts show on Apple Watch too).
+- **Water**: your doctor's daily goal, hour-by-hour reminders, one-tap logging, progress ring and a 7-day chart.
+- **Exercise**: GPS walk/run tracker (distance, time, pace, steps), ground lap counting ("measure a ground", then +1 per round), manual "10 rounds × 400 m" entry, and a workout log with a timer.
+- **Voice commands** (mic button): "Remind me to do homework every hour", "I drank 250 ml water", "Note buy milk", "Start walk", "Open notebook".
+- **Accounts and admin**: email/password login. The first account becomes admin. The admin dashboard shows usage, can manage users (make admin, disable, delete) and can push announcements.
+- **Backend**: Next.js route handlers and **PostgreSQL**. Tables are created automatically on first use.
+
+## Run locally
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in DATABASE_URL etc.
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 and create an account. The first account becomes admin.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Name | What |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string (Neon, Vercel Postgres, Supabase…) |
+| `SESSION_SECRET` | long random string for login cookies |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | push keys: `npx web-push generate-vapid-keys` |
+| `VAPID_SUBJECT` | `mailto:` address for push services |
+| `CRON_SECRET` | protects `/api/cron/reminders` |
+| `ADMIN_EMAILS` | optional, comma-separated emails that become admin on sign-up |
 
-## Learn More
+## Deploy to Vercel
 
-To learn more about Next.js, take a look at the following resources:
+1. Import the GitHub repo in Vercel.
+2. Add a Postgres database: **Storage → Create → Neon (Postgres)**. This sets `DATABASE_URL`. If it only sets `POSTGRES_URL`, copy it into `DATABASE_URL`.
+3. Add the other environment variables above, then deploy.
+4. **Reminders while the app is closed** need `/api/cron/reminders` to be called every minute:
+   - Free: create a job at [cron-job.org](https://cron-job.org) that runs every minute and calls
+     `https://YOUR-APP.vercel.app/api/cron/reminders?secret=YOUR_CRON_SECRET`
+   - Or, on Vercel Pro, add a `vercel.json` cron with schedule `* * * * *`. Vercel sends `CRON_SECRET` automatically.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   While the app is open, it checks reminders by itself every 30 seconds.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Install the app
 
-## Deploy on Vercel
+- **Windows / Mac (Chrome, Edge)**: click the install icon in the address bar.
+- **Mac Safari**: File → Add to Dock.
+- **Android**: Chrome menu → Install app.
+- **iPhone**: Safari → Share → Add to Home Screen. Open the app from the home screen, then go to My account → Turn on notifications.
+- **Apple Watch / Wear OS**: watches can't install web apps, but they mirror your phone's notifications. "Add to calendar" on a reminder also makes the watch ring.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- GPS tracking works while the app is open and the screen is on (the app keeps the screen awake). Phones pause GPS for web apps when locked.
+- Voice input uses the browser's speech recognition (Chrome, Edge, Safari; not Firefox).

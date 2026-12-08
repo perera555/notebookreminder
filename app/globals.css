@@ -1,26 +1,108 @@
 @import "tailwindcss";
 
+/* Design tokens — warm "paper" light theme and a deep-ink dark theme. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --paper: #f6f4ef;
+  --surface: #ffffff;
+  --surface-2: #f1efe9;
+  --ink: #1d2433;
+  --muted: #6b7280;
+  --line: #e6e2d8;
+  --brand: #2f5bea;
+  --brand-ink: #ffffff;
+  --notes: #d97706;
+  --remind: #7c3aed;
+  --water: #0ea5e9;
+  --exercise: #ea580c;
+  --ok: #16a34a;
+  --danger: #dc2626;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --paper: #0f131b;
+    --surface: #171c26;
+    --surface-2: #1f2533;
+    --ink: #e8ebf2;
+    --muted: #9aa3b5;
+    --line: #2a3142;
+    --brand: #6d8bff;
+    --brand-ink: #0b1020;
+    --notes: #fbbf24;
+    --remind: #a78bfa;
+    --water: #38bdf8;
+    --exercise: #fb923c;
   }
 }
 
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-notes: var(--notes);
+  --color-remind: var(--remind);
+  --color-water: var(--water);
+  --color-exercise: var(--exercise);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* Notebook paper for the editor. */
+.ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    color-mix(in oklab, var(--line) 80%, transparent) 31px,
+    color-mix(in oklab, var(--line) 80%, transparent) 32px
+  );
+  line-height: 32px;
+  background-attachment: local;
+}
+
+.input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 0.6rem 0.8rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 20%, transparent);
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+
+@keyframes ring {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-12deg); }
+  40% { transform: rotate(12deg); }
+  60% { transform: rotate(-8deg); }
+  80% { transform: rotate(8deg); }
+}
+.animate-ring {
+  animation: ring 0.9s ease-in-out infinite;
+  transform-origin: 50% 10%;
 }
