@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# built-in local database (npm run dev without a DATABASE_URL)
+/.pgdata
+/.pgdata-backup
+/.pgdata-broken-*
+/.pgdata-*

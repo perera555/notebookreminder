@@ -27,6 +27,21 @@ CREATE TABLE IF NOT EXISTS notes (
 );
 CREATE INDEX IF NOT EXISTS notes_user_idx ON notes(user_id, updated_at DESC);
 
+-- Voice recordings attached to a note (e.g. what the doctor said). Audio is kept in the database (max ~4 MB),
+-- with the words that were recognised while recording.
+CREATE TABLE IF NOT EXISTS note_recordings (
+  id         SERIAL PRIMARY KEY,
+  note_id    INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  mime       TEXT NOT NULL,
+  duration_s INTEGER NOT NULL DEFAULT 0,
+  size_bytes INTEGER NOT NULL,
+  audio      BYTEA NOT NULL,
+  transcript TEXT NOT NULL DEFAULT '',
+  lang       TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS note_recordings_note_idx ON note_recordings(note_id, created_at);
 CREATE TABLE IF NOT EXISTS reminders (
   id            SERIAL PRIMARY KEY,
   user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, fmtDate } from "@/components/api";
 import { Icon } from "@/components/Icon";
 import { TypingBox } from "@/components/TypingBox";
+import { VoiceRecorder } from "@/components/VoiceRecorder";
 import { Button, Chip, cx, Empty, PageHeader } from "@/components/ui";
 
 type Note = { id: number; title: string; body: string; category: string; pinned: boolean; updated_at: string };
@@ -36,6 +37,15 @@ const templates = (): { label: string; category: string; title: string; body: st
     body: "Top 3 today\n☐ \n☐ \n☐ \n\nOther tasks\n☐ \n\nHealth\n☐ Drink water\n☐ Walk 30 min\n\nNotes\n",
   },
   {
+    label: "Doctor visit",
+    category: "personal",
+    title: "Doctor – " + new Date().toLocaleDateString([], { day: "numeric", month: "short" }),
+    body:
+      "Doctor:\nHospital / clinic:\nDate: " +
+      new Date().toLocaleDateString() +
+      "\n\nWhy I went\n• \n\nWhat the doctor said\n(tap 🎙 Record voice — the doctor's words are written below)\n\nMedicines (name – dose – when)\n☐ \n☐ \n\nTests to do\n☐ \n\nFood / water / exercise advice\n• \n\nNext visit:\n",
+  },
+  {
     label: "Meeting / work",
     category: "work",
     title: "Meeting – ",
@@ -43,7 +53,7 @@ const templates = (): { label: string; category: string; title: string; body: st
   },
 ];
 
-const TEMPLATE_LABELS = ["Lesson notes", "Homework", "Daily plan", "Meeting / work"];
+const TEMPLATE_LABELS = ["Lesson notes", "Homework", "Daily plan", "Doctor visit", "Meeting / work"];
 
 export default function NotesPage() {
   const [notes, setNotes] = useState<Note[] | null>(null);
@@ -52,6 +62,11 @@ export default function NotesPage() {
   const [active, setActive] = useState<Note | null>(null);
   const [saving, setSaving] = useState<"idle" | "saving" | "saved">("idle");
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Latest note, so quick updates (e.g. words arriving while recording) never overwrite each other.
+  const activeRef = useRef<Note | null>(null);
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
 
   const load = useCallback(async () => {
     const params = new URLSearchParams();
@@ -92,8 +107,10 @@ export default function NotesPage() {
   }
 
   function update(patch: Partial<Note>) {
-    if (!active) return;
-    const next = { ...active, ...patch };
+    const cur = activeRef.current;
+    if (!cur) return;
+    const next = { ...cur, ...patch };
+    activeRef.current = next;
     setActive(next);
     setNotes((ns) => ns?.map((n) => (n.id === next.id ? { ...next, updated_at: new Date().toISOString() } : n)) ?? ns);
     setSaving("saving");
@@ -214,6 +231,7 @@ export default function NotesPage() {
               placeholder="Title"
               className="w-full bg-transparent text-2xl font-semibold outline-none placeholder:text-muted/50"
             />
+            <VoiceRecorder noteId={active.id} onAppend={(text) => update({ body: (activeRef.current?.body ?? "") + text })} />
             <TypingBox value={active.body} onChange={(body) => update({ body })} placeholder="Start writing… or tap Speak" rows={16} />
           </div>
         ) : (

@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 // Minimal typings for the Web Speech API (Chrome, Edge, Safari; not Firefox).
-type SpeechResultEvent = {
+export type SpeechResultEvent = {
   resultIndex: number;
   results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
 };
-type Recognition = {
+export type Recognition = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
@@ -19,7 +19,7 @@ type Recognition = {
   onend: (() => void) | null;
 };
 
-function getCtor(): (new () => Recognition) | null {
+export function getCtor(): (new () => Recognition) | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
