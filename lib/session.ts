@@ -14,12 +14,34 @@ function secretKey() {
 
 export type SessionPayload = { uid: number; role: "user" | "admin" };
 
-export async function signSession(payload: SessionPayload) {
+export async function signSession(payload: SessionPayload, days = SESSION_DAYS) {
   return new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime(`${SESSION_DAYS}d`)
+    .setExpirationTime(`${days}d`)
     .sign(secretKey());
+}
+
+// Second cookie, set only after the admin PIN is entered. Short-lived.
+export const ADMIN_COOKIE = "nr_admin";
+export const ADMIN_UNLOCK_HOURS = 12;
+
+export async function signAdminUnlock(uid: number) {
+  return new SignJWT({ uid, adm: true })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(`${ADMIN_UNLOCK_HOURS}h`)
+    .sign(secretKey());
+}
+
+export async function verifyAdminUnlock(token: string | undefined, uid: number): Promise<boolean> {
+  if (!token) return false;
+  try {
+    const { payload } = await jwtVerify(token, secretKey());
+    return payload.adm === true && payload.uid === uid;
+  } catch {
+    return false;
+  }
 }
 
 export async function verifySession(token: string | undefined): Promise<SessionPayload | null> {

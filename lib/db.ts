@@ -10,9 +10,9 @@ declare global {
 function getPool(): Pool {
   if (!globalThis.__nrPool) {
     const connectionString = process.env.DATABASE_URL;
-    if (!connectionString) {
+    if (!connectionString || /@HOST\b|USER:PASSWORD/.test(connectionString)) {
       throw new Error(
-        "DATABASE_URL is not set. Add your PostgreSQL connection string to .env.local (see .env.example).",
+        "Database not set up: put your real PostgreSQL connection string (e.g. from neon.tech) in DATABASE_URL in .env.local, then restart the app.",
       );
     }
     const isLocal = /localhost|127\.0\.0\.1/.test(connectionString);

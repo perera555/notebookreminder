@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@/components/api";
 import { Button, ErrorText, Field } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -12,6 +12,15 @@ export default function LoginPage() {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showPw, setShowPw] = useState(false);
+  const [remember, setRemember] = useState(true);
+
+  // Pre-fill the email saved by "Remember me".
+  useEffect(() => {
+    const saved = localStorage.getItem("remember-email");
+    if (saved) setEmail(saved);
+    if (localStorage.getItem("remember-me") === "0") setRemember(false);
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -19,10 +28,14 @@ export default function LoginPage() {
     setError(null);
     try {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      await api(`/api/auth/${mode}`, { body: { email, password, name, timezone } });
+      await api(`/api/auth/${mode}`, { body: { email, password, name, timezone, remember } });
+      localStorage.setItem("remember-me", remember ? "1" : "0");
+      if (remember) localStorage.setItem("remember-email", email.trim().toLowerCase());
+      else localStorage.removeItem("remember-email");
       location.href = "/";
     } catch (err) {
-      setError((err as Error).message);
+      const m = (err as Error).message;
+      setError(/ENOTFOUND|ECONNREFUSED|getaddrinfo/.test(m) ? "Can't reach the database. Check DATABASE_URL in .env.local (see README)." : m);
       setBusy(false);
     }
   }
@@ -83,16 +96,31 @@ export default function LoginPage() {
             <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
           </Field>
           <Field label="Password" hint={mode === "register" ? "At least 6 characters" : undefined}>
-            <input
-              className="input"
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-            />
+            <div className="relative">
+              <input
+                className="input pr-12"
+                type={showPw ? "text" : "password"}
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw((s) => !s)}
+                className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted hover:text-ink"
+                aria-label={showPw ? "Hide password" : "Show password"}
+                title={showPw ? "Hide password" : "Show password"}
+              >
+                <Icon name={showPw ? "eyeOff" : "eye"} />
+              </button>
+            </div>
           </Field>
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-[var(--brand)]" />
+            Remember me <span className="text-muted">(stay logged in for 30 days)</span>
+          </label>
           <ErrorText error={error} />
           <Button type="submit" size="lg" className="w-full" disabled={busy}>
             {busy ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}

@@ -1,5 +1,14 @@
 "use client";
 
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+  }
+}
+
 export async function api<T = unknown>(
   path: string,
   opts: { method?: string; body?: unknown } = {},
@@ -14,7 +23,7 @@ export async function api<T = unknown>(
   if (res.status === 401 && typeof window !== "undefined" && location.pathname !== "/login") {
     location.href = "/login";
   }
-  if (!res.ok) throw new Error((data as { error?: string }).error ?? `Request failed (${res.status})`);
+  if (!res.ok) throw new ApiError((data as { error?: string }).error ?? `Request failed (${res.status})`, res.status);
   return data as T;
 }
 

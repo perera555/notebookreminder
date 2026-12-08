@@ -14,6 +14,7 @@
   --remind: #7c3aed;
   --water: #0ea5e9;
   --exercise: #ea580c;
+  --health: #e11d48;
   --ok: #16a34a;
   --danger: #dc2626;
 }
@@ -32,6 +33,7 @@
     --remind: #a78bfa;
     --water: #38bdf8;
     --exercise: #fb923c;
+    --health: #fb7185;
   }
 }
 
@@ -48,6 +50,7 @@
   --color-remind: var(--remind);
   --color-water: var(--water);
   --color-exercise: var(--exercise);
+  --color-health: var(--health);
   --color-ok: var(--ok);
   --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;

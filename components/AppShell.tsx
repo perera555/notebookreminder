@@ -20,6 +20,7 @@ const NAV = [
   { href: "/reminders", label: "Reminders", icon: "bell", color: "remind" },
   { href: "/water", label: "Water", icon: "drop", color: "water" },
   { href: "/exercise", label: "Exercise", icon: "run", color: "exercise" },
+  { href: "/health", label: "Health", icon: "heart", color: "health" },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -115,12 +116,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         {/* Bottom tabs (phone) */}
-        <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface/95 backdrop-blur md:hidden">
+        <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-line bg-surface/95 backdrop-blur md:hidden">
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              className={cx("flex flex-col items-center gap-0.5 pt-2 text-[11px]", isActive(n.href) ? "text-ink" : "text-muted")}
+              className={cx("flex flex-col items-center gap-0.5 pt-2 text-[10px]", isActive(n.href) ? "text-ink" : "text-muted")}
             >
               <span style={isActive(n.href) ? { color: `var(--${n.color})` } : undefined}>
                 <Icon name={n.icon} className="size-6" />

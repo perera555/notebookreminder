@@ -3,7 +3,7 @@ import { one } from "@/lib/db";
 import { handle, HttpError, readJson, setSessionCookie, type User } from "@/lib/auth";
 
 export const POST = handle(async (req: Request) => {
-  const body = await readJson<{ email?: string; password?: string; timezone?: string }>(req);
+  const body = await readJson<{ email?: string; password?: string; timezone?: string; remember?: boolean }>(req);
   const email = String(body.email ?? "").trim().toLowerCase();
   const password = String(body.password ?? "");
   const row = await one<User & { password_hash: string }>(
@@ -17,7 +17,7 @@ export const POST = handle(async (req: Request) => {
   if (body.timezone && body.timezone !== row.timezone) {
     await one("UPDATE users SET timezone = $2 WHERE id = $1", [row.id, String(body.timezone).slice(0, 64)]);
   }
-  await setSessionCookie(row);
+  await setSessionCookie(row, body.remember !== false);
   const { password_hash: _omit, ...user } = row;
   void _omit;
   return Response.json({ user });

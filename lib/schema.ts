@@ -11,6 +11,10 @@ CREATE TABLE IF NOT EXISTS users (
   last_seen_at  TIMESTAMPTZ
 );
 
+-- Admin PIN brute-force protection.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS pin_fails INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS pin_locked_until TIMESTAMPTZ;
+
 CREATE TABLE IF NOT EXISTS notes (
   id         SERIAL PRIMARY KEY,
   user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -78,6 +82,37 @@ CREATE TABLE IF NOT EXISTS walks (
   started_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS walks_user_idx ON walks(user_id, started_at DESC);
+-- Walks imported from a watch (Strava / GPX file) carry an id so the same walk is never imported twice.
+ALTER TABLE walks ADD COLUMN IF NOT EXISTS external_id TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS walks_external_idx ON walks(user_id, external_id);
+-- Heart rate and calories from the watch, when it records them.
+ALTER TABLE walks ADD COLUMN IF NOT EXISTS avg_hr INTEGER;
+ALTER TABLE walks ADD COLUMN IF NOT EXISTS max_hr INTEGER;
+ALTER TABLE walks ADD COLUMN IF NOT EXISTS calories INTEGER;
+
+-- Health readings: pulse, blood pressure (value1/value2 = systolic/diastolic), SpO2, weight,
+-- blood sugar, cholesterol (total / LDL / HDL / triglycerides), temperature. Kinds are checked in lib/vitals.ts.
+CREATE TABLE IF NOT EXISTS vitals (
+  id          SERIAL PRIMARY KEY,
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind        TEXT NOT NULL,
+  value1      REAL NOT NULL,
+  value2      REAL,
+  note        TEXT NOT NULL DEFAULT '',
+  measured_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS vitals_user_idx ON vitals(user_id, kind, measured_at DESC);
+
+CREATE TABLE IF NOT EXISTS strava_accounts (
+  user_id       INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  athlete_id    BIGINT NOT NULL,
+  athlete_name  TEXT NOT NULL DEFAULT '',
+  access_token  TEXT NOT NULL,
+  refresh_token TEXT NOT NULL,
+  expires_at    BIGINT NOT NULL,
+  last_sync_at  TIMESTAMPTZ,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 
 CREATE TABLE IF NOT EXISTS workouts (
   id           SERIAL PRIMARY KEY,

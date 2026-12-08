@@ -3,7 +3,7 @@ import { one } from "@/lib/db";
 import { handle, HttpError, readJson, setSessionCookie, type User } from "@/lib/auth";
 
 export const POST = handle(async (req: Request) => {
-  const body = await readJson<{ email?: string; password?: string; name?: string; timezone?: string }>(req);
+  const body = await readJson<{ email?: string; password?: string; name?: string; timezone?: string; remember?: boolean }>(req);
   const email = String(body.email ?? "").trim().toLowerCase();
   const password = String(body.password ?? "");
   const name = String(body.name ?? "").trim().slice(0, 80);
@@ -14,13 +14,8 @@ export const POST = handle(async (req: Request) => {
   const exists = await one("SELECT 1 FROM users WHERE email = $1", [email]);
   if (exists) throw new HttpError(409, "An account with this email already exists");
 
-  const adminEmails = (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-  const hasAdmin = await one("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1");
-  // The first account becomes admin, as does any email listed in ADMIN_EMAILS.
-  const role = !hasAdmin || adminEmails.includes(email) ? "admin" : "user";
+  // Everyone signs up as a normal user. Admin access needs the admin PIN (see /api/admin/unlock).
+  const role = "user";
 
   const hash = await bcrypt.hash(password, 10);
   const user = await one<User>(
@@ -29,6 +24,6 @@ export const POST = handle(async (req: Request) => {
     [email, name, hash, role, timezone],
   );
   if (!user) throw new HttpError(500, "Could not create account");
-  await setSessionCookie(user);
+  await setSessionCookie(user, body.remember !== false);
   return Response.json({ user });
 });

@@ -45,6 +45,10 @@ type Body =
       ground_name?: string | null;
       source?: string;
       started_at?: string;
+      external_id?: string;
+      avg_hr?: number | null;
+      max_hr?: number | null;
+      calories?: number | null;
     }
   | { kind: "workout"; type?: string; minutes?: number; sets?: number; reps?: number; notes?: string }
   | { kind: "ground"; name?: string; lap_m?: number };
@@ -57,9 +61,12 @@ export const POST = handle(async (req: Request) => {
 
   if (b.kind === "walk") {
     const started = b.started_at ? new Date(b.started_at) : new Date();
+    const source = ["manual", "gpx"].includes(String(b.source)) ? String(b.source) : "gps";
+    const externalId = source === "gpx" && b.external_id ? String(b.external_id).slice(0, 120) : null;
     const row = await one(
-      `INSERT INTO walks (user_id, mode, distance_m, duration_s, steps, laps, lap_m, ground_name, source, started_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+      `INSERT INTO walks (user_id, mode, distance_m, duration_s, steps, laps, lap_m, ground_name, source, started_at, external_id, avg_hr, max_hr, calories)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+       ON CONFLICT (user_id, external_id) DO NOTHING RETURNING *`,
       [
         user.id,
         b.mode === "run" ? "run" : "walk",
@@ -69,11 +76,15 @@ export const POST = handle(async (req: Request) => {
         Math.round(n(b.laps, 10_000)),
         b.lap_m ? n(b.lap_m, 10_000) : null,
         b.ground_name?.slice(0, 100) ?? null,
-        b.source === "manual" ? "manual" : "gps",
+        source,
         isNaN(started.getTime()) ? new Date() : started,
+        externalId,
+        b.avg_hr ? Math.round(n(b.avg_hr, 250)) || null : null,
+        b.max_hr ? Math.round(n(b.max_hr, 250)) || null : null,
+        b.calories ? Math.round(n(b.calories, 20000)) || null : null,
       ],
     );
-    return Response.json({ walk: row });
+    return Response.json({ walk: row, duplicate: row === null });
   }
 
   if (b.kind === "workout") {

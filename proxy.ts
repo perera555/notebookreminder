@@ -10,9 +10,7 @@ export async function proxy(request: NextRequest) {
     return session ? NextResponse.redirect(new URL("/", request.url)) : NextResponse.next();
   }
   if (!session) return NextResponse.redirect(new URL("/login", request.url));
-  if (pathname.startsWith("/admin") && session.role !== "admin") {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
+  // /admin is open to logged-in users: it shows the admin-PIN screen, and every admin API checks role + PIN.
   return NextResponse.next();
 }
 

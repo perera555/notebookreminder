@@ -1,7 +1,16 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { one } from "./db";
-import { SESSION_COOKIE, SESSION_DAYS, signSession, verifySession } from "./session";
+import {
+  ADMIN_COOKIE,
+  ADMIN_UNLOCK_HOURS,
+  SESSION_COOKIE,
+  SESSION_DAYS,
+  signAdminUnlock,
+  signSession,
+  verifyAdminUnlock,
+  verifySession,
+} from "./session";
 
 export type User = {
   id: number;
@@ -13,21 +22,23 @@ export type User = {
   created_at: string;
 };
 
-export async function setSessionCookie(user: Pick<User, "id" | "role">) {
-  const token = await signSession({ uid: user.id, role: user.role });
+/** remember = stay logged in for 30 days; otherwise the cookie ends when the browser closes (max 1 day). */
+export async function setSessionCookie(user: Pick<User, "id" | "role">, remember = true) {
+  const token = await signSession({ uid: user.id, role: user.role }, remember ? SESSION_DAYS : 1);
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: SESSION_DAYS * 24 * 60 * 60,
+    ...(remember ? { maxAge: SESSION_DAYS * 24 * 60 * 60 } : {}),
   });
 }
 
 export async function clearSessionCookie() {
   const jar = await cookies();
   jar.delete(SESSION_COOKIE);
+  jar.delete(ADMIN_COOKIE);
 }
 
 export async function currentUser(): Promise<User | null> {
@@ -58,10 +69,31 @@ export async function requireUser(): Promise<User> {
   return user;
 }
 
+/** Admin role AND a valid admin-PIN unlock on this device. 428 tells the page to show the PIN pad. */
 export async function requireAdmin(): Promise<User> {
   const user = await requireUser();
   if (user.role !== "admin") throw new HttpError(403, "Admins only");
+  const jar = await cookies();
+  if (!(await verifyAdminUnlock(jar.get(ADMIN_COOKIE)?.value, user.id))) {
+    throw new HttpError(428, "Enter the admin PIN");
+  }
   return user;
+}
+
+export async function setAdminUnlockCookie(uid: number) {
+  const jar = await cookies();
+  jar.set(ADMIN_COOKIE, await signAdminUnlock(uid), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+    maxAge: ADMIN_UNLOCK_HOURS * 3600,
+  });
+}
+
+export async function clearAdminUnlockCookie() {
+  const jar = await cookies();
+  jar.delete(ADMIN_COOKIE);
 }
 
 /** Wraps a route handler: turns thrown HttpErrors into JSON responses. */

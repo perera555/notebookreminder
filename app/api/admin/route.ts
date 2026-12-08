@@ -1,3 +1,4 @@
+import bcrypt from "bcryptjs";
 import { sql, one } from "@/lib/db";
 import { handle, HttpError, readJson, requireAdmin } from "@/lib/auth";
 import { pushToUser } from "@/lib/push";
@@ -37,6 +38,7 @@ export const POST = handle(async (req: Request) => {
     disabled?: boolean;
     title?: string;
     message?: string;
+    newPassword?: string;
   }>(req);
 
   if (b.action === "update") {
@@ -47,6 +49,14 @@ export const POST = handle(async (req: Request) => {
       `UPDATE users SET role = COALESCE($2, role), disabled = COALESCE($3, disabled) WHERE id = $1`,
       [b.userId, b.role === "admin" || b.role === "user" ? b.role : null, typeof b.disabled === "boolean" ? b.disabled : null],
     );
+    return Response.json({ ok: true });
+  }
+
+  if (b.action === "reset-password") {
+    const pw = String(b.newPassword ?? "");
+    if (pw.length < 6) throw new HttpError(400, "New password must be at least 6 characters");
+    const done = await one("UPDATE users SET password_hash = $2 WHERE id = $1 RETURNING id", [b.userId, await bcrypt.hash(pw, 10)]);
+    if (!done) throw new HttpError(404, "User not found");
     return Response.json({ ok: true });
   }
 

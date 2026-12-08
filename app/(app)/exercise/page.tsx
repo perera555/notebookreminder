@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, fmtDate } from "@/components/api";
 import { Icon } from "@/components/Icon";
 import { fmtDuration, WalkTracker, type Ground } from "@/components/WalkTracker";
+import { WatchSync } from "@/components/WatchSync";
 import { Button, Card, CardTitle, Chip, cx, Empty, ErrorText, Field, PageHeader, Stat } from "@/components/ui";
 
 type Walk = {
@@ -17,6 +18,9 @@ type Walk = {
   ground_name: string | null;
   source: string;
   started_at: string;
+  avg_hr: number | null;
+  max_hr: number | null;
+  calories: number | null;
 };
 type Workout = { id: number; type: string; minutes: number; sets: number; reps: number; notes: string; performed_at: string };
 type Data = {
@@ -29,12 +33,20 @@ type Data = {
 const WORKOUTS = ["Push-ups", "Sit-ups", "Squats", "Plank", "Yoga", "Stretching", "Skipping", "Cycling", "Swimming", "Gym", "Dance", "Cricket", "Football"];
 
 export default function ExercisePage() {
-  const [tab, setTab] = useState<"track" | "workout" | "history">("track");
+  const [tab, setTab] = useState<"track" | "watch" | "workout" | "history">("track");
   const [data, setData] = useState<Data | null>(null);
+  const [stravaMsg, setStravaMsg] = useState<string | null>(null);
 
   const load = useCallback(() => api<Data>("/api/exercise").then(setData), []);
   useEffect(() => {
     load();
+    // Coming back from Strava: /exercise?strava=connected
+    const s = new URLSearchParams(location.search).get("strava");
+    if (s) {
+      setStravaMsg(s);
+      setTab("watch");
+      history.replaceState(null, "", "/exercise");
+    }
     const on = () => setTab("track");
     window.addEventListener("exercise-autostart", on);
     return () => window.removeEventListener("exercise-autostart", on);
@@ -57,10 +69,11 @@ export default function ExercisePage() {
         <Stat label="Workouts (week)" value={data?.totals.workoutMinutes ?? 0} unit="min" />
       </div>
 
-      <div className="mb-5 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1 sm:w-fit">
+      <div className="mb-5 grid grid-cols-4 gap-1 rounded-xl bg-surface-2 p-1 sm:w-fit">
         {(
           [
             ["track", "🚶 Walk / Run"],
+            ["watch", "⌚ Watch"],
             ["workout", "🏋️ Workouts"],
             ["history", "📈 History"],
           ] as const
@@ -68,7 +81,7 @@ export default function ExercisePage() {
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={cx("rounded-lg px-4 py-2 text-sm", tab === id ? "bg-surface font-medium shadow-sm" : "text-muted")}
+            className={cx("rounded-lg px-2 py-2 text-xs sm:px-4 sm:text-sm", tab === id ? "bg-surface font-medium shadow-sm" : "text-muted")}
           >
             {label}
           </button>
@@ -99,7 +112,9 @@ export default function ExercisePage() {
         </div>
       )}
 
-      {tab === "workout" && <WorkoutLogger workouts={data?.workouts ?? []} onSaved={load} onDelete={(id) => del("workout", id)} />}
+      {tab === "watch" && <WatchSync onImported={load} initialMessage={stravaMsg} />}
+
+      {tab === "workout" &&<WorkoutLogger workouts={data?.workouts ?? []} onSaved={load} onDelete={(id) => del("workout", id)} />}
 
       {tab === "history" && (
         <Card>
@@ -119,7 +134,11 @@ export default function ExercisePage() {
                     {w.ground_name && ` · ${w.ground_name}`}
                     {w.laps > 0 && ` · ${w.laps} rounds`}
                     {w.steps > 0 && ` · ${w.steps.toLocaleString()} steps`}
+                    {w.avg_hr && ` · ❤️ ${w.avg_hr}${w.max_hr ? `/${w.max_hr}` : ""} bpm`}
+                    {w.calories && ` · ${w.calories} kcal`}
                     {w.source === "manual" && " · manual"}
+                    {w.source === "strava" && " · ⌚ watch (Strava)"}
+                    {w.source === "gpx" && " · ⌚ watch file"}
                   </div>
                 </div>
                 <button onClick={() => del("walk", w.id)} className="p-1 text-muted hover:text-danger">
