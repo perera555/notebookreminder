@@ -8,6 +8,7 @@ import { Icon } from "./Icon";
 import { cx } from "./ui";
 import { ReminderEngine } from "./ReminderEngine";
 import { VoiceCommand } from "./VoiceCommand";
+import { PlaceTracker } from "./PlaceTracker";
 
 export type Me = { id: number; email: string; name: string; role: "user" | "admin"; timezone: string; created_at: string };
 
@@ -20,7 +21,9 @@ const NAV = [
   { href: "/reminders", label: "Reminders", icon: "bell", color: "remind" },
   { href: "/water", label: "Water", icon: "drop", color: "water" },
   { href: "/exercise", label: "Exercise", icon: "run", color: "exercise" },
+  { href: "/places", label: "Places", icon: "pin", color: "brand" },
   { href: "/health", label: "Health", icon: "heart", color: "health" },
+  { href: "/eyes", label: "Eye check", icon: "eye", color: "water", desktopOnly: true },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -43,7 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href) || (href === "/health" && pathname.startsWith("/eyes")));
   const extra = [
     { href: "/profile", label: "My account", icon: "settings" },
     ...(me?.role === "admin" ? [{ href: "/admin", label: "Admin", icon: "shield" }] : []),
@@ -116,8 +119,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         {/* Bottom tabs (phone) */}
-        <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-line bg-surface/95 backdrop-blur md:hidden">
-          {NAV.map((n) => (
+        <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-line bg-surface/95 backdrop-blur md:hidden">
+          {NAV.filter((n) => !("desktopOnly" in n)).map((n) => (
             <Link
               key={n.href}
               href={n.href}
@@ -133,6 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <ReminderEngine />
         <VoiceCommand />
+        <PlaceTracker />
       </div>
     </MeContext.Provider>
   );

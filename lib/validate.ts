@@ -14,12 +14,20 @@ export type ReminderInput = {
   once_at?: string | null;
   window_start?: string | null;
   window_end?: string | null;
+  days?: number[] | null;
+  place_name?: string | null;
+  place_address?: string | null;
+  place_country?: string | null;
+  place_lat?: number | null;
+  place_lng?: number | null;
   enabled?: boolean;
 };
 
 export function cleanSchedule(b: ReminderInput): Schedule {
   const kind = b.kind === "daily" || b.kind === "once" ? b.kind : "interval";
   const s: Schedule = { kind };
+  const days = Array.isArray(b.days) ? [...new Set(b.days.map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [];
+  s.days = days.length === 0 || days.length === 7 ? null : days;
   if (kind === "interval") {
     const iv = Math.round(Number(b.interval_min ?? 60));
     if (!(iv >= 5 && iv <= 24 * 60)) throw new HttpError(400, "Repeat every 5 minutes to 24 hours");

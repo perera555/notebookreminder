@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import "server-only";
 import { cookies } from "next/headers";
 import { one } from "./db";
@@ -102,6 +103,8 @@ export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response
     try {
       return await fn(...args);
     } catch (err) {
+      // Let Next.js's own signals (e.g. "stop prerendering, this route is dynamic") pass through.
+      unstable_rethrow(err);
       if (err instanceof HttpError) {
         return Response.json({ error: err.message }, { status: err.status });
       }

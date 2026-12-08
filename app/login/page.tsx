@@ -121,7 +121,23 @@ export default function LoginPage() {
             <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-[var(--brand)]" />
             Remember me <span className="text-muted">(stay logged in for 30 days)</span>
           </label>
-          <ErrorText error={error} />
+          {error && /already registered/i.test(error) ? (
+            <div className="rounded-xl bg-notes/10 px-3 py-3 text-sm">
+              <p className="font-medium">👋 You&apos;re already registered with {email}.</p>
+              <button
+                type="button"
+                className="mt-2 font-medium text-brand underline"
+                onClick={() => {
+                  setMode("login");
+                  setError(null);
+                }}
+              >
+                Log in instead
+              </button>
+            </div>
+          ) : (
+            <ErrorText error={error} />
+          )}
           <Button type="submit" size="lg" className="w-full" disabled={busy}>
             {busy ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
           </Button>

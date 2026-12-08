@@ -1,6 +1,7 @@
 import { sql, one } from "@/lib/db";
 import { handle, HttpError, readJson, requireUser } from "@/lib/auth";
 import { nextRun } from "@/lib/schedule";
+import { cleanPlace } from "@/lib/geocode";
 import { cleanSchedule, REMINDER_CATEGORIES as CATS, type ReminderInput } from "@/lib/validate";
 
 export const GET = handle(async () => {
@@ -21,9 +22,11 @@ export const POST = handle(async (req: Request) => {
   const s = cleanSchedule(b);
   const category = CATS.includes(String(b.category)) && b.category !== "water" ? b.category : "other";
   const next = nextRun(s, new Date(), user.timezone);
+  const pl = cleanPlace(b);
   const reminder = await one(
-    `INSERT INTO reminders (user_id, title, details, category, kind, interval_min, time_of_day, once_at, window_start, window_end, next_at, enabled)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
+    `INSERT INTO reminders (user_id, title, details, category, kind, interval_min, time_of_day, once_at, window_start, window_end, next_at, enabled, days,
+       place_name, place_address, place_country, place_lat, place_lng)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING *`,
     [
       user.id,
       title,
@@ -37,6 +40,12 @@ export const POST = handle(async (req: Request) => {
       s.window_end ?? null,
       next,
       next !== null,
+      s.days ?? null,
+      pl.place_name,
+      pl.place_address,
+      pl.place_country,
+      pl.place_lat,
+      pl.place_lng,
     ],
   );
   return Response.json({ reminder });

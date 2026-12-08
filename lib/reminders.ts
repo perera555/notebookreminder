@@ -19,6 +19,8 @@ export type ReminderRow = {
   last_fired_at: string | null;
   enabled: boolean;
   created_at: string;
+  days: number[] | null;
+  place_name: string | null;
 };
 
 export type FiredReminder = { id: number; title: string; body: string; category: string };
@@ -67,8 +69,9 @@ export async function processDueReminders(userId?: number): Promise<FiredReminde
           ? `Time to drink water 💧 ${drank} / ${goal} ml today — ${left} ml to go.`
           : `Goal reached (${drank} ml) — keep sipping steadily 💧`;
     }
+    if (r.place_name) body += ` · 📍 ${r.place_name}`;
     const url = r.category === "water" ? "/water" : "/reminders";
-    await pushToUser(r.user_id, { title: r.title, body, url, tag: `reminder-${r.id}` });
+    await pushToUser(r.user_id, { title: r.title, body, url, tag: `reminder-${r.id}`, reminderId: r.id, category: r.category });
     fired.push({ id: r.id, title: r.title, body, category: r.category });
   }
   return fired;

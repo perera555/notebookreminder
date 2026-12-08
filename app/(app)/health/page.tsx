@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, fmtDate, fmtTime } from "@/components/api";
 import { Icon } from "@/components/Icon";
@@ -50,6 +51,20 @@ export default function HealthPage() {
   return (
     <div>
       <PageHeader title="Health" subtitle="Heart rate, blood pressure, sugar, cholesterol and more" icon="heart" color="health" />
+
+      <Link
+        href="/eyes"
+        className="mb-5 flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition hover:border-water hover:shadow-md"
+      >
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-water text-white">
+          <Icon name="eye" className="size-6" />
+        </span>
+        <div className="flex-1">
+          <div className="font-semibold">Eye check</div>
+          <div className="text-sm text-muted">Vision % test, camera eye check, Amsler grid, contrast & eye disease guide</div>
+        </div>
+        <span className="text-muted">›</span>
+      </Link>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">

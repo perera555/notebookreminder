@@ -2,6 +2,7 @@
 // app is closed — and on iPhone those alerts also appear on a paired Apple Watch.
 import { hmToMin, intervalSlots, minToHm, type Schedule } from "./schedule";
 
+const ICS_DAYS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 const pad = (n: number) => String(n).padStart(2, "0");
 const local = (d: Date) =>
   `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
@@ -30,7 +31,11 @@ function event(uid: string, title: string, details: string, start: Date, rrule?:
 
 export function reminderToIcs(r: Schedule & { id: number; title: string; details?: string }): string {
   const events: string[] = [];
+  const days = r.days && r.days.length > 0 && r.days.length < 7 ? r.days : null;
+  // Start on the first selected day (today or later) so the first alert is on a chosen day too.
   const today = new Date();
+  if (days) while (!days.includes(today.getDay())) today.setDate(today.getDate() + 1);
+  const rule = days ? `FREQ=WEEKLY;BYDAY=${days.map((d) => ICS_DAYS[d]).join(",")}` : "FREQ=DAILY";
   const at = (min: number) => {
     const d = new Date(today);
     d.setHours(Math.floor(min / 60), min % 60, 0, 0);
@@ -39,11 +44,11 @@ export function reminderToIcs(r: Schedule & { id: number; title: string; details
   if (r.kind === "once" && r.once_at) {
     events.push(event(`r${r.id}`, r.title, r.details ?? "", new Date(r.once_at)));
   } else if (r.kind === "daily") {
-    events.push(event(`r${r.id}`, r.title, r.details ?? "", at(hmToMin(r.time_of_day) ?? 480), "FREQ=DAILY"));
+    events.push(event(`r${r.id}`, r.title, r.details ?? "", at(hmToMin(r.time_of_day) ?? 480), rule));
   } else {
-    // One daily-repeating event per time slot (e.g. 08:00, 09:30, 11:00 … for every 1½ hours).
+    // One repeating event per time slot (e.g. 08:00, 09:30, 11:00 … for every 1½ hours).
     for (const slot of intervalSlots(r)) {
-      events.push(event(`r${r.id}-${minToHm(slot).replace(":", "")}`, r.title, r.details ?? "", at(slot), "FREQ=DAILY"));
+      events.push(event(`r${r.id}-${minToHm(slot).replace(":", "")}`, r.title, r.details ?? "", at(slot), rule));
     }
   }
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Notebook Reminder//EN", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n");

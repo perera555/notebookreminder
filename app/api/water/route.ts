@@ -36,17 +36,25 @@ export const GET = handle(async () => {
   });
 });
 
-/** Log a drink. */
+/** Log a drink (no amount = one glass of the user's glass size). Returns today's level. */
 export const POST = handle(async (req: Request) => {
   const user = await requireUser();
   const b = await readJson<{ amount_ml?: number }>(req);
-  const ml = Math.round(Number(b.amount_ml));
+  const settings = await one<{ goal_ml: number; glass_ml: number }>("SELECT goal_ml, glass_ml FROM water_settings WHERE user_id = $1", [user.id]);
+  const goal = settings?.goal_ml ?? 2500;
+  const ml = b.amount_ml === undefined || b.amount_ml === null ? settings?.glass_ml ?? 250 : Math.round(Number(b.amount_ml));
   if (!(ml > 0 && ml <= 3000)) throw new HttpError(400, "Amount must be 1–3000 ml");
   const log = await one(
     "INSERT INTO water_logs (user_id, amount_ml) VALUES ($1,$2) RETURNING id, amount_ml, logged_at",
     [user.id, ml],
   );
-  return Response.json({ log });
+  const today = await one<{ drank: string }>(
+    `SELECT COALESCE(SUM(amount_ml),0) AS drank FROM water_logs
+     WHERE user_id = $1 AND (logged_at AT TIME ZONE $2)::date = (now() AT TIME ZONE $2)::date`,
+    [user.id, user.timezone],
+  );
+  const drank = Number(today?.drank ?? 0);
+  return Response.json({ log, drank, goal, left: Math.max(0, goal - drank), pct: Math.min(100, Math.round((drank / goal) * 100)) });
 });
 
 /** Save the doctor's goal and the reminder schedule. */

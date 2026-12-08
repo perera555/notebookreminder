@@ -21,7 +21,8 @@ export function pushEnabled() {
   return configure();
 }
 
-export type PushMessage = { title: string; body: string; url?: string; tag?: string };
+/** reminderId + category let the service worker add buttons (drink / snooze) to the notification. */
+export type PushMessage = { title: string; body: string; url?: string; tag?: string; reminderId?: number; category?: string };
 
 /** Sends a message to every device the user subscribed. Removes subscriptions that no longer exist. */
 export async function pushToUser(userId: number, msg: PushMessage): Promise<number> {

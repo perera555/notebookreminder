@@ -45,6 +45,14 @@ CREATE TABLE IF NOT EXISTS reminders (
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS reminders_due_idx ON reminders(next_at) WHERE enabled;
+-- Weekdays the reminder runs on (0 = Sunday). NULL = every day.
+ALTER TABLE reminders ADD COLUMN IF NOT EXISTS days SMALLINT[];
+-- Where you will be (e.g. 05:00 - Home). Address and country come from the map lookup or are typed.
+ALTER TABLE reminders ADD COLUMN IF NOT EXISTS place_name TEXT;
+ALTER TABLE reminders ADD COLUMN IF NOT EXISTS place_address TEXT;
+ALTER TABLE reminders ADD COLUMN IF NOT EXISTS place_country TEXT;
+ALTER TABLE reminders ADD COLUMN IF NOT EXISTS place_lat DOUBLE PRECISION;
+ALTER TABLE reminders ADD COLUMN IF NOT EXISTS place_lng DOUBLE PRECISION;
 
 CREATE TABLE IF NOT EXISTS water_settings (
   user_id  INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -103,6 +111,21 @@ CREATE TABLE IF NOT EXISTS vitals (
 );
 CREATE INDEX IF NOT EXISTS vitals_user_idx ON vitals(user_id, kind, measured_at DESC);
 
+-- Eye self-checks: acuity (score_pct), amsler, astigmatism, contrast, photo check (photo = small JPEG data URL).
+CREATE TABLE IF NOT EXISTS eye_checks (
+  id         SERIAL PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  test       TEXT NOT NULL,
+  eye        TEXT NOT NULL DEFAULT 'both',
+  score_pct  INTEGER,
+  result     TEXT NOT NULL DEFAULT '',
+  level      TEXT NOT NULL DEFAULT 'ok',
+  details    JSONB NOT NULL DEFAULT '{}'::jsonb,
+  photo      TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS eye_checks_user_idx ON eye_checks(user_id, created_at DESC);
+
 CREATE TABLE IF NOT EXISTS strava_accounts (
   user_id       INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   athlete_id    BIGINT NOT NULL,
@@ -125,6 +148,21 @@ CREATE TABLE IF NOT EXISTS workouts (
   performed_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS workouts_user_idx ON workouts(user_id, performed_at DESC);
+
+-- Place diary: where you were and when (recorded automatically while the app is open, or with "Check in").
+-- One row per stay: arrived_at when you got there, last_seen_at the last time you were seen there.
+CREATE TABLE IF NOT EXISTS visits (
+  id           SERIAL PRIMARY KEY,
+  user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lat          DOUBLE PRECISION NOT NULL,
+  lng          DOUBLE PRECISION NOT NULL,
+  name         TEXT NOT NULL DEFAULT '',
+  address      TEXT NOT NULL DEFAULT '',
+  country      TEXT NOT NULL DEFAULT '',
+  arrived_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS visits_user_idx ON visits(user_id, arrived_at DESC);
 
 CREATE TABLE IF NOT EXISTS push_subscriptions (
   id         SERIAL PRIMARY KEY,
